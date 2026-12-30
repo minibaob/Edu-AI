@@ -15,9 +15,9 @@ export async function api<T>(
   const { method = "GET", body } = options;
   let response: Response;
   try {
-    response = await fetch(`/functions/v1/app${path}`, {
+    response = await fetch(`${import.meta.env.VITE_API_PREFIX ?? "/functions/v1/app"}${path}`, {
       method,
-      credentials: "same-origin",
+      credentials: "include",
       headers: body === undefined ? undefined : { "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });

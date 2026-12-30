@@ -34,18 +34,21 @@ export function applicationPath(request) {
 
 // 不安全方法必须来自固定来源（SameSite=Lax Cookie 之外的第二道 CSRF 防线）。
 export function requireTrustedOrigin(request, origin = PUBLIC_ORIGIN) {
-  let configured;
-  try { configured = new URL(origin); } catch { throw new AppError('application_auth_not_configured', 503); }
-  if (configured.protocol !== 'https:' || configured.origin !== origin) throw new AppError('application_auth_not_configured', 503);
+  const allowed = Array.isArray(origin) ? origin : [origin];
+  for (const item of allowed) {
+    let configured;
+    try { configured = new URL(item); } catch { throw new AppError('application_auth_not_configured', 503); }
+    if (configured.protocol !== 'https:' || configured.origin !== item) throw new AppError('application_auth_not_configured', 503);
+  }
   if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return;
   const received = request.headers.get('origin');
-  if (received !== origin) {
+  if (!allowed.includes(received)) {
     // 诊断只记录来源域名（公开信息），不记录任何凭据或完整请求头。
     let receivedHost = 'missing';
     if (received !== null) {
       try { receivedHost = new URL(received).host || 'invalid'; } catch { receivedHost = 'invalid'; }
     }
-    console.log(JSON.stringify({ event: 'origin_rejected', received_host: receivedHost, configured_host: configured.host }));
+    console.log(JSON.stringify({ event: 'origin_rejected', received_host: receivedHost, configured_host: allowed.map((item) => new URL(item).host).join(',') }));
     throw new AppError('origin_forbidden', 403);
   }
 }
