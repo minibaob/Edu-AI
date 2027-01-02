@@ -1,0 +1,1 @@
+import{R as e,g as t}from"./index-DBbECH2d.js";var n={name:`x`,size:24,node:[[`path`,{d:`M18 6 6 18`,key:`1bl5f8`}],[`path`,{d:`m6 6 12 12`,key:`d8bk6v`}]]};n.node;var r=e(n);function i(e){return t(`/api/universities/compare?${new URLSearchParams({codes:e.codes.join(`,`),province:e.province,category:e.category,batch:e.batch})}`)}export{r as n,i as t};
